@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>韓語單字背背</title>
+<meta name="claude:search" content="A cute Korean vocabulary flashcard page with Chinese meanings and spoken Korean audio. Tap cards to hear Korean, filter by textbook unit and step through the words. Pastel, rounded look with a dark mode.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@600;800&family=Noto+Sans+TC:wght@500;700&display=swap">
+<style>
+/* Layout: one phone-width column. Big flashcard on top, fixed three-button player at the bottom for use in the car, word list underneath. */
+:root{
+  --bg:#FFF6FA; --surface:#FFFFFF; --ink:#3B2A4A; --ink2:#7A688C; --line:#F3D5E3;
+  --pink:#FF6F9F; --pink-ink:#C92A62; --pink-soft:#FFE0EC;
+  --mint:#6FD6BF; --mint-soft:#D9F7EF; --sun:#FFCB57; --lav:#A99BFF;
+  --on-accent:#3B2A4A; --shadow:rgba(120,60,110,.14);
+  --cl:92%; --ctl:30%;
+  --f-ko:"Jua","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-zh:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-rom:"Nunito","Avenir Next","Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1E1628; --surface:#2A2038; --ink:#F7ECFA; --ink2:#BBA8CC; --line:#3E3150;
+  --pink:#FF8FB5; --pink-ink:#FFA3C3; --pink-soft:#4A2B3E;
+  --mint:#7FE0CB; --mint-soft:#20403B; --sun:#FFD36E; --lav:#B9ADFF;
+  --on-accent:#1E1628; --shadow:rgba(0,0,0,.4); --cl:24%; --ctl:86%; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1E1628; --surface:#2A2038; --ink:#F7ECFA; --ink2:#BBA8CC; --line:#3E3150;
+  --pink:#FF8FB5; --pink-ink:#FFA3C3; --pink-soft:#4A2B3E;
+  --mint:#7FE0CB; --mint-soft:#20403B; --sun:#FFD36E; --lav:#B9ADFF;
+  --on-accent:#1E1628; --shadow:rgba(0,0,0,.4); --cl:24%; --ctl:86%; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-zh);font-size:16px;line-height:1.5;
+  padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px;min-width:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+
+header{display:flex;align-items:center;gap:12px}
+header svg{flex:none;width:56px;height:56px}
+h1{margin:0;font-family:var(--f-ko);font-weight:400;font-size:1.75rem;line-height:1.15;text-wrap:balance}
+.sub{margin:0;color:var(--ink2);font-size:.875rem}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;margin-inline:-2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:999px;font-weight:700;font-size:.9rem;white-space:nowrap;
+  background:hsl(var(--h,320) 90% var(--cl));color:hsl(var(--h,320) 55% var(--ctl));border:2px solid transparent}
+.chip[aria-pressed="true"]{border-color:hsl(var(--h,320) 55% var(--ctl));box-shadow:0 3px 0 hsl(var(--h,320) 55% var(--ctl) / .35)}
+.chip.all{--h:330}
+
+.card{position:relative;background:var(--surface);border-radius:32px;padding:20px 20px 24px;box-shadow:0 8px 0 var(--pink-soft),0 18px 30px var(--shadow);
+  display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-height:330px;justify-content:center;cursor:pointer;
+  border:2px solid var(--line);user-select:none}
+.card-top{position:absolute;inset:14px 14px auto 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{min-width:0;font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:999px;background:hsl(var(--h,320) 90% var(--cl));color:hsl(var(--h,320) 55% var(--ctl));max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{display:flex;gap:6px}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--mint-soft);color:var(--ink)}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn[aria-pressed="true"]{background:var(--sun);color:#3B2A4A}
+.kr{font-family:var(--f-ko);font-size:clamp(2.1rem,10.5vw,3.4rem);line-height:1.2;margin-top:34px;word-break:keep-all;text-wrap:balance}
+.rom{font-family:var(--f-rom);font-weight:800;font-size:clamp(1.15rem,5vw,1.5rem);color:var(--pink-ink);letter-spacing:.02em;overflow-wrap:anywhere}
+.zh{font-weight:700;font-size:clamp(1.6rem,7.5vw,2.25rem);line-height:1.3;margin-top:6px;text-wrap:balance}
+.zh.hidden{color:var(--ink2);font-size:1rem;font-weight:500;border:2px dashed var(--line);border-radius:16px;padding:10px 16px}
+.alt{margin-top:4px;font-size:.9rem;color:var(--ink2);background:var(--pink-soft);border-radius:14px;padding:6px 12px}
+.alt b{font-family:var(--f-ko);font-weight:400;font-size:1.1rem;color:var(--ink)}
+.count{font-family:var(--f-rom);font-weight:800;color:var(--ink2);font-size:.9rem;font-variant-numeric:tabular-nums}
+
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:24px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row>.lbl{font-weight:700;font-size:.9rem;min-width:3.5em}
+.seg{display:flex;background:var(--bg);border-radius:999px;padding:3px;gap:2px}
+.seg button{padding:6px 14px;border-radius:999px;font-weight:700;font-size:.9rem}
+.seg button[aria-pressed="true"]{background:var(--pink);color:var(--on-accent)}
+.tog{padding:8px 14px;border-radius:999px;font-weight:700;font-size:.9rem;background:var(--bg);border:2px solid var(--line)}
+.tog[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:var(--on-accent)}
+select{font:inherit;font-weight:700;max-width:100%;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.pap.b{background:var(--mint)}
+.links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.links .pap{padding:8px 14px;font-size:.85rem}
+.pap{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--sun);color:#3B2A4A;font-weight:700;font-size:.95rem;text-decoration:none}
+.stage{display:flex;align-items:center;gap:6px}
+.stage .card{flex:1;min-width:0}
+.side{flex:none;width:44px;height:112px;border-radius:22px;background:var(--mint);color:var(--on-accent);display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.side svg{width:24px;height:24px}
+.side:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.note{margin:0;font-size:.82rem;color:var(--ink2)}
+.warn{background:var(--pink-soft);border-radius:16px;padding:10px 14px;font-size:.88rem}
+
+details.list{background:var(--surface);border:2px solid var(--line);border-radius:24px;overflow:hidden}
+details.list summary{padding:14px 16px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.items{display:flex;flex-direction:column;max-height:60vh;overflow-y:auto;border-top:2px solid var(--line)}
+.item{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2px 12px;text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);width:100%}
+.item[aria-current="true"]{background:var(--pink-soft)}
+.item .k{font-family:var(--f-ko);font-size:1.15rem}
+.item .r{font-family:var(--f-rom);font-weight:600;font-size:.82rem;color:var(--pink-ink);grid-column:1}
+.item .z{grid-column:2;grid-row:1 / span 2;align-self:center;font-weight:500;font-size:.95rem}
+.item .s{color:var(--pink-ink)}
+.songs{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:6px}
+.song{padding:6px 14px;border-radius:999px;background:var(--pink-soft);color:var(--ink);font-weight:700;font-size:.85rem;max-width:100%;overflow-wrap:anywhere}
+
+.player{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:2px solid var(--line);border-radius:28px 28px 0 0;
+  box-shadow:0 -10px 30px var(--shadow);padding:14px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.player-in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px;align-items:center}
+.ctrls{display:flex;align-items:center;justify-content:center;gap:clamp(16px,6vw,36px)}
+.big{width:68px;height:68px;border-radius:50%;background:var(--mint);color:var(--on-accent);display:grid;place-items:center;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.big svg{width:30px;height:30px}
+.big.play{width:92px;height:92px;background:var(--pink)}
+.big.play svg{width:40px;height:40px}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.status{margin:0;font-weight:700;font-size:.9rem;color:var(--ink2);text-align:center}
+@media (prefers-reduced-motion:no-preference){.card.pop{animation:pop .28s ease-out}@keyframes pop{from{transform:scale(.96)}to{transform:scale(1)}}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <svg viewBox="0 0 64 64" role="img" aria-label="小年糕吉祥物">
+      <ellipse cx="32" cy="58" rx="17" ry="4" fill="var(--line)"/>
+      <path d="M10 38c0-15 9-27 22-27s22 12 22 27c0 9-6 16-22 16S10 47 10 38z" fill="var(--pink-soft)" stroke="var(--pink)" stroke-width="3"/>
+      <circle cx="23" cy="38" r="3" fill="var(--ink)"/><circle cx="41" cy="38" r="3" fill="var(--ink)"/>
+      <ellipse cx="17" cy="44" rx="4" ry="2.5" fill="var(--pink)" opacity=".55"/><ellipse cx="47" cy="44" rx="4" ry="2.5" fill="var(--pink)" opacity=".55"/>
+      <path d="M28 44q4 4 8 0" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M30 11q2-7 8-6" fill="none" stroke="var(--mint)" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>韓語單字背背</h1>
+      <p class="sub">首爾大學韓國語 · <span id="total"></span> 個單字</p>
+    </div>
+  </header>
+
+  <nav class="chips" id="chips" aria-label="選擇單元"></nav>
+
+  <div class="stage">
+  <button class="side" id="prev" aria-label="上一個"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
+  <article class="card" id="card" tabindex="0" aria-live="polite">
+    <div class="card-top">
+      <span class="tag" id="tag"></span>
+      <div class="mini">
+        <button class="icon-btn" id="star" aria-pressed="false" aria-label="標記為不熟" title="不熟">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8z"/></svg>
+        </button>
+        <button class="icon-btn" id="say" aria-label="播放韓文發音" title="播放韓文發音">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="kr" id="kr" lang="ko"></div>
+    <div class="zh" id="zh" lang="zh-TW"></div>
+    <button class="alt" id="alt" hidden></button>
+    <div class="songs" id="songs"></div>
+    <div class="count" id="count"></div>
+  </article>
+  <button class="side" id="next" aria-label="下一個"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
+  </div>
+
+  <section class="panel" aria-label="設定">
+    <div class="row">
+      <button class="tog" id="tShuffle" aria-pressed="false">隨機順序</button>
+      <button class="tog" id="tHide" aria-pressed="false">遮住中文</button>
+      <button class="tog" id="tNew" aria-pressed="false">只看星星（不熟的）</button>
+    </div>
+    <p class="note" id="progress"></p>
+    <div class="warn" id="novoice" hidden>這台裝置找不到韓文語音，沒有聲音。請到手機的「文字轉語音」或「語音內容」設定，安裝韓文（한국어）語音後重新整理頁面。</div>
+  </section>
+
+  <details class="list" id="listBox">
+    <summary><span>單字列表</span><span id="listCount"></span></summary>
+    <div class="items" id="items"></div>
+  </details>
+</div>
+
+
+<script type="application/json" id="data">{"units":[{"n":1,"t":"郵局與銀行"},{"n":2,"t":"服飾與尺寸"},{"n":3,"t":"心情與情緒"},{"n":4,"t":"旅行與交通"},{"n":5,"t":"興趣與副詞"},{"n":6,"t":"個人資料與頻率"},{"n":7,"t":"電話與簡訊"},{"n":8,"t":"道路與方向"},{"n":9,"t":"文化與時間單位"}],"words":[{"id":1,"u":1,"c":"郵局 / 寄件","kr":"우표를 붙이다","zh":"貼郵票","rom":"u-pyo-reul bu-chi-da","say":"우표를 붙이다"},{"id":2,"u":1,"c":"郵局 / 寄件","kr":"주소를 쓰다","zh":"寫住址","rom":"ju-so-reul sseu-da","say":"주소를 쓰다"},{"id":3,"u":1,"c":"郵局 / 寄件","kr":"봉투에 넣다","zh":"放進信封裡","rom":"bong-tu-e neo-ta","say":"봉투에 넣다"},{"id":4,"u":1,"c":"郵局 / 寄件","kr":"편지를 부치다","zh":"寄信","rom":"pyeon-ji-reul bu-chi-da","say":"편지를 부치다","alt":"편지를 보내다","altRom":"pyeon-ji-reul bo-nae-da","altSay":"편지를 보내다"},{"id":5,"u":1,"c":"郵局 / 寄件","kr":"엽서를 부치다","zh":"寄明信片","rom":"yeop-seo-reul bu-chi-da","say":"엽서를 부치다","alt":"엽서를 보내다","altRom":"yeop-seo-reul bo-nae-da","altSay":"엽서를 보내다"},{"id":6,"u":1,"c":"郵局 / 寄件","kr":"소포를 포장하다","zh":"包包裹","rom":"so-po-reul po-jang-ha-da","say":"소포를 포장하다"},{"id":7,"u":1,"c":"銀行 / 金錢動作","kr":"입금","zh":"存錢","rom":"ip-geum","say":"입금"},{"id":8,"u":1,"c":"銀行 / 金錢動作","kr":"출금","zh":"領錢","rom":"chul-geum","say":"출금"},{"id":9,"u":1,"c":"銀行 / 金錢動作","kr":"환전하다","zh":"換錢","rom":"hwan-jeon-ha-da","say":"환전하다"},{"id":10,"u":1,"c":"銀行 / 金錢動作","kr":"송금","zh":"匯款","rom":"song-geum","say":"송금"},{"id":11,"u":1,"c":"銀行 / 金錢動作","kr":"창구","zh":"窗口","rom":"chang-gu","say":"창구"},{"id":12,"u":1,"c":"銀行 / 金錢動作","kr":"현금 인출기","zh":"自動提款機","rom":"hyeon-geum in-chul-gi","say":"현금 인출기"},{"id":13,"u":1,"c":"銀行 / 金錢動作","kr":"돈을 넣다","zh":"存錢","rom":"do-neul neo-ta","say":"돈을 넣다"},{"id":14,"u":1,"c":"銀行 / 金錢動作","kr":"돈을 찾다","zh":"領錢","rom":"do-neul chat-da","say":"돈을 찾다"},{"id":15,"u":1,"c":"銀行 / 金錢動作","kr":"돈을 바꾸다","zh":"換錢","rom":"do-neul ba-kku-da","say":"돈을 바꾸다"},{"id":16,"u":1,"c":"銀行 / 金錢動作","kr":"돈을 보내다","zh":"匯錢","rom":"do-neul bo-nae-da","say":"돈을 보내다"},{"id":17,"u":1,"c":"證件與卡片","kr":"신분증","zh":"身分證","rom":"sin-bun-jeung","say":"신분증"},{"id":18,"u":1,"c":"證件與卡片","kr":"통장","zh":"存摺","rom":"tong-jang","say":"통장"},{"id":19,"u":1,"c":"證件與卡片","kr":"도장","zh":"印章","rom":"do-jang","say":"도장"},{"id":20,"u":1,"c":"證件與卡片","kr":"현금 카드","zh":"提款卡","rom":"hyeon-geum ka-deu","say":"현금 카드"},{"id":21,"u":1,"c":"證件與卡片","kr":"신용 카드","zh":"信用卡","rom":"si-nyong ka-deu","say":"신용 카드"},{"id":22,"u":2,"c":"服飾種類","kr":"블라우스","zh":"女性罩衫","rom":"beul-la-u-seu","say":"블라우스"},{"id":23,"u":2,"c":"服飾種類","kr":"스웨터","zh":"毛衣","rom":"seu-we-teo","say":"스웨터"},{"id":24,"u":2,"c":"服飾種類","kr":"양복","zh":"西裝","rom":"yang-bok","say":"양복"},{"id":25,"u":2,"c":"服飾種類","kr":"티셔츠","zh":"T恤","rom":"ti-syeo-cheu","say":"티셔츠"},{"id":26,"u":2,"c":"服飾種類","kr":"청바지","zh":"牛仔褲","rom":"cheong-ba-ji","say":"청바지"},{"id":27,"u":2,"c":"服飾種類","kr":"양말","zh":"襪子","rom":"yang-mal","say":"양말"},{"id":28,"u":2,"c":"服飾種類","kr":"넥타이","zh":"領帶","rom":"nek-ta-i","say":"넥타이"},{"id":29,"u":2,"c":"服飾種類","kr":"장갑","zh":"手套","rom":"jang-gap","say":"장갑"},{"id":30,"u":2,"c":"服飾種類","kr":"스카프","zh":"絲巾","rom":"seu-ka-peu","say":"스카프"},{"id":31,"u":2,"c":"穿戴動詞","kr":"입다","zh":"穿（衣服）","rom":"ip-da","say":"입다"},{"id":32,"u":2,"c":"穿戴動詞","kr":"쓰다","zh":"戴（帽子、眼鏡）","rom":"sseu-da","say":"쓰다"},{"id":33,"u":2,"c":"穿戴動詞","kr":"끼다","zh":"戴（手套、眼鏡）","rom":"kki-da","say":"끼다"},{"id":34,"u":2,"c":"穿戴動詞","kr":"하다","zh":"戴（領帶、項鍊）","rom":"ha-da","say":"하다"},{"id":35,"u":2,"c":"穿戴動詞","kr":"신다","zh":"穿（鞋、襪）","rom":"sin-da","say":"신다"},{"id":36,"u":2,"c":"感受、尺寸與形容詞","kr":"마음에 들다","zh":"滿意、喜歡","rom":"ma-eu-me deul-da","say":"마음에 들다"},{"id":37,"u":2,"c":"感受、尺寸與形容詞","kr":"마음에 안 들다","zh":"不滿意、不喜歡","rom":"ma-eu-me an deul-da","say":"마음에 안 들다"},{"id":38,"u":2,"c":"感受、尺寸與形容詞","kr":"잘 어울리다","zh":"很合適","rom":"jal eo-ul-li-da","say":"잘 어울리다"},{"id":39,"u":2,"c":"感受、尺寸與形容詞","kr":"잘 안 어울리다","zh":"不太合適","rom":"jal an eo-ul-li-da","say":"잘 안 어울리다"},{"id":40,"u":2,"c":"感受、尺寸與形容詞","kr":"사이즈","zh":"尺寸","rom":"sa-i-jeu","say":"사이즈"},{"id":41,"u":2,"c":"感受、尺寸與形容詞","kr":"가격","zh":"價格","rom":"ga-gyeok","say":"가격"},{"id":42,"u":2,"c":"感受、尺寸與形容詞","kr":"색깔","zh":"顏色","rom":"saek-kkal","say":"색깔"},{"id":43,"u":2,"c":"感受、尺寸與形容詞","kr":"길이","zh":"長度","rom":"gi-ri","say":"길이"},{"id":44,"u":2,"c":"感受、尺寸與形容詞","kr":"좀 크다","zh":"稍微大","rom":"jom keu-da","say":"좀 크다"},{"id":45,"u":2,"c":"感受、尺寸與形容詞","kr":"잘 맞다","zh":"很合身","rom":"jal mat-da","say":"잘 맞다"},{"id":46,"u":2,"c":"感受、尺寸與形容詞","kr":"좀 작다","zh":"稍微小","rom":"jom jak-da","say":"좀 작다"},{"id":47,"u":2,"c":"感受、尺寸與形容詞","kr":"비싸다","zh":"貴的","rom":"bi-ssa-da","say":"비싸다"},{"id":48,"u":2,"c":"感受、尺寸與形容詞","kr":"싸다","zh":"便宜的","rom":"ssa-da","say":"싸다"},{"id":49,"u":2,"c":"感受、尺寸與形容詞","kr":"밝다","zh":"亮的","rom":"bak-da","say":"밝다"},{"id":50,"u":2,"c":"感受、尺寸與形容詞","kr":"어둡다","zh":"暗的","rom":"eo-dup-da","say":"어둡다"},{"id":51,"u":2,"c":"感受、尺寸與形容詞","kr":"길다","zh":"長的","rom":"gil-da","say":"길다"},{"id":52,"u":2,"c":"感受、尺寸與形容詞","kr":"짧다","zh":"短的","rom":"jjal-da","say":"짧다"},{"id":53,"u":3,"c":"心情與情緒形容詞","kr":"기분이 좋다","zh":"心情好","rom":"gi-bu-ni jo-ta","say":"기분이 좋다"},{"id":54,"u":3,"c":"心情與情緒形容詞","kr":"기분이 나쁘다","zh":"心情不好","rom":"gi-bu-ni na-ppeu-da","say":"기분이 나쁘다"},{"id":55,"u":3,"c":"心情與情緒形容詞","kr":"기쁘다","zh":"開心的","rom":"gi-ppeu-da","say":"기쁘다"},{"id":56,"u":3,"c":"心情與情緒形容詞","kr":"슬프다","zh":"傷心的","rom":"seul-peu-da","say":"슬프다"},{"id":57,"u":3,"c":"心情與情緒形容詞","kr":"즐겁다","zh":"愉悅的","rom":"jeul-geop-da","say":"즐겁다"},{"id":58,"u":3,"c":"心情與情緒形容詞","kr":"외롭다","zh":"寂寞的","rom":"oe-rop-da","say":"외롭다"},{"id":59,"u":3,"c":"心情與情緒形容詞","kr":"창피하다","zh":"丟臉的","rom":"chang-pi-ha-da","say":"창피하다"},{"id":60,"u":3,"c":"心情與情緒形容詞","kr":"속상하다","zh":"難過的","rom":"sok-sang-ha-da","say":"속상하다"},{"id":61,"u":3,"c":"心情與情緒形容詞","kr":"답답하다","zh":"鬱悶的","rom":"dap-da-pa-da","say":"답답하다"},{"id":62,"u":3,"c":"情緒狀態表達","kr":"긴장되다","zh":"緊張","rom":"gin-jang-doe-da","say":"긴장되다"},{"id":63,"u":3,"c":"情緒狀態表達","kr":"걱정되다","zh":"擔心","rom":"geok-jeong-doe-da","say":"걱정되다"},{"id":64,"u":3,"c":"情緒狀態表達","kr":"화(가) 나다","zh":"生氣","rom":"hwa-ga na-da","say":"화가 나다"},{"id":65,"u":3,"c":"情緒狀態表達","kr":"짜증이 나다","zh":"厭煩","rom":"jja-jeung-i na-da","say":"짜증이 나다"},{"id":66,"u":4,"c":"旅遊基本詞彙","kr":"기간","zh":"期間","rom":"gi-gan","say":"기간"},{"id":67,"u":4,"c":"旅遊基本詞彙","kr":"교통편","zh":"交通工具","rom":"gyo-tong-pyeon","say":"교통편"},{"id":68,"u":4,"c":"旅遊基本詞彙","kr":"숙소","zh":"住處","rom":"suk-so","say":"숙소"},{"id":69,"u":4,"c":"旅遊基本詞彙","kr":"요금","zh":"費用","rom":"yo-geum","say":"요금"},{"id":70,"u":4,"c":"旅遊基本詞彙","kr":"일정","zh":"行程","rom":"il-jeong","say":"일정"},{"id":71,"u":4,"c":"旅遊各項費用","kr":"항공료","zh":"機票錢","rom":"hang-gong-nyo","say":"항공료"},{"id":72,"u":4,"c":"旅遊各項費用","kr":"숙박비","zh":"住宿費","rom":"suk-bak-bi","say":"숙박비"},{"id":73,"u":4,"c":"旅遊各項費用","kr":"식비","zh":"餐費","rom":"sik-bi","say":"식비"},{"id":74,"u":4,"c":"旅遊各項費用","kr":"입장료","zh":"入場費","rom":"ip-jang-nyo","say":"입장료"},{"id":75,"u":4,"c":"旅遊各項費用","kr":"여행자 보험료","zh":"旅遊保險費","rom":"yeo-haeng-ja bo-heom-nyo","say":"여행자 보험료"},{"id":76,"u":4,"c":"搭機與行程相關","kr":"항공권","zh":"機票","rom":"hang-gong-gwon","say":"항공권"},{"id":77,"u":4,"c":"搭機與行程相關","kr":"왕복","zh":"往返","rom":"wang-bok","say":"왕복"},{"id":78,"u":4,"c":"搭機與行程相關","kr":"편도","zh":"單程","rom":"pyeon-do","say":"편도"},{"id":79,"u":4,"c":"搭機與行程相關","kr":"출발","zh":"出發","rom":"chul-bal","say":"출발"},{"id":80,"u":4,"c":"搭機與行程相關","kr":"도착","zh":"抵達","rom":"do-chak","say":"도착"},{"id":81,"u":4,"c":"搭機與行程相關","kr":"출국 날짜","zh":"出國日期","rom":"chul-guk nal-jja","say":"출국 날짜"},{"id":82,"u":4,"c":"搭機與行程相關","kr":"귀국 날짜","zh":"回國日期","rom":"gwi-guk nal-jja","say":"귀국 날짜"},{"id":83,"u":4,"c":"搭機與行程相關","kr":"좌석","zh":"座位","rom":"jwa-seok","say":"좌석"},{"id":84,"u":4,"c":"搭機與行程相關","kr":"일반석","zh":"經濟艙","rom":"il-ban-seok","say":"일반석"},{"id":85,"u":4,"c":"搭機與行程相關","kr":"비즈니스석","zh":"商務艙","rom":"bi-jeu-ni-seu-seok","say":"비즈니스석"},{"id":86,"u":4,"c":"搭機與行程相關","kr":"일등석","zh":"頭等艙","rom":"il-deung-seok","say":"일등석"},{"id":87,"u":5,"c":"興趣活動動詞","kr":"사진을 찍다","zh":"拍照","rom":"sa-ji-neul jjik-da","say":"사진을 찍다"},{"id":88,"u":5,"c":"興趣活動動詞","kr":"음악을 듣다","zh":"聽音樂","rom":"eu-ma-geul deut-da","say":"음악을 듣다"},{"id":89,"u":5,"c":"興趣活動動詞","kr":"춤을 추다","zh":"跳舞","rom":"chu-meul chu-da","say":"춤을 추다"},{"id":90,"u":5,"c":"興趣活動動詞","kr":"그림을 그리다","zh":"畫畫","rom":"geu-ri-meul geu-ri-da","say":"그림을 그리다"},{"id":91,"u":5,"c":"興趣活動動詞","kr":"인형을 모으다","zh":"蒐集娃娃","rom":"in-hyeong-eul mo-eu-da","say":"인형을 모으다"},{"id":92,"u":5,"c":"興趣活動動詞","kr":"인터넷을 하다","zh":"上網","rom":"in-teo-ne-seul ha-da","say":"인터넷을 하다"},{"id":93,"u":5,"c":"興趣類別名詞","kr":"영화 감상","zh":"欣賞電影","rom":"yeong-hwa gam-sang","say":"영화 감상"},{"id":94,"u":5,"c":"興趣類別名詞","kr":"음악 감상","zh":"欣賞音樂","rom":"eu-mak gam-sang","say":"음악 감상"},{"id":95,"u":5,"c":"興趣類別名詞","kr":"등산","zh":"爬山","rom":"deung-san","say":"등산"},{"id":96,"u":5,"c":"興趣類別名詞","kr":"독서","zh":"讀書","rom":"dok-seo","say":"독서"},{"id":97,"u":5,"c":"興趣類別名詞","kr":"여행","zh":"旅行","rom":"yeo-haeng","say":"여행"},{"id":98,"u":5,"c":"興趣類別名詞","kr":"요리","zh":"做菜","rom":"yo-ri","say":"요리"},{"id":99,"u":5,"c":"興趣類別名詞","kr":"낚시","zh":"釣魚","rom":"nak-si","say":"낚시"},{"id":100,"u":5,"c":"興趣類別名詞","kr":"운동","zh":"運動","rom":"un-dong","say":"운동"},{"id":101,"u":5,"c":"興趣類別名詞","kr":"컴퓨터 게임","zh":"玩電腦遊戲","rom":"keom-pyu-teo ge-im","say":"컴퓨터 게임"},{"id":102,"u":5,"c":"程度副詞","kr":"아주","zh":"非常","rom":"a-ju","say":"아주"},{"id":103,"u":5,"c":"程度副詞","kr":"별로","zh":"不太…","rom":"byeol-lo","say":"별로"},{"id":104,"u":5,"c":"程度副詞","kr":"전혀","zh":"完全（不）…","rom":"jeon-hyeo","say":"전혀"},{"id":105,"u":6,"c":"個人基本資料","kr":"성명","zh":"姓名","rom":"seong-myeong","say":"성명"},{"id":106,"u":6,"c":"個人基本資料","kr":"성별","zh":"性別","rom":"seong-byeol","say":"성별"},{"id":107,"u":6,"c":"個人基本資料","kr":"생년월일","zh":"出生年月日","rom":"saeng-nyeo-nwo-ril","say":"생년월일"},{"id":108,"u":6,"c":"個人基本資料","kr":"직업","zh":"職業","rom":"ji-geop","say":"직업"},{"id":109,"u":6,"c":"個人基本資料","kr":"국적","zh":"國籍","rom":"guk-jeok","say":"국적"},{"id":110,"u":6,"c":"個人基本資料","kr":"종교","zh":"宗教","rom":"jong-gyo","say":"종교"},{"id":111,"u":6,"c":"個人基本資料","kr":"연락처","zh":"聯絡方式","rom":"yeol-lak-cheo","say":"연락처"},{"id":112,"u":6,"c":"個人基本資料","kr":"주소","zh":"住址","rom":"ju-so","say":"주소"},{"id":113,"u":6,"c":"個人基本資料","kr":"전화","zh":"電話","rom":"jeon-hwa","say":"전화"},{"id":114,"u":6,"c":"個人基本資料","kr":"이메일","zh":"電子郵件","rom":"i-me-il","say":"이메일"},{"id":115,"u":6,"c":"時間週期","kr":"매일","zh":"每天","rom":"mae-il","say":"매일"},{"id":116,"u":6,"c":"時間週期","kr":"매주","zh":"每週","rom":"mae-ju","say":"매주"},{"id":117,"u":6,"c":"時間週期","kr":"매달","zh":"每月","rom":"mae-dal","say":"매달"},{"id":118,"u":6,"c":"時間週期","kr":"매년","zh":"每年","rom":"mae-nyeon","say":"매년"},{"id":119,"u":6,"c":"頻率副詞","kr":"항상","zh":"總是","rom":"hang-sang","say":"항상"},{"id":120,"u":6,"c":"頻率副詞","kr":"자주","zh":"經常","rom":"ja-ju","say":"자주"},{"id":121,"u":6,"c":"頻率副詞","kr":"가끔","zh":"有時","rom":"ga-kkeum","say":"가끔"},{"id":122,"u":7,"c":"電話相關","kr":"전화를 걸다","zh":"打電話","rom":"jeon-hwa-reul geol-da","say":"전화를 걸다"},{"id":123,"u":7,"c":"電話相關","kr":"전화가 오다","zh":"有電話打來","rom":"jeon-hwa-ga o-da","say":"전화가 오다"},{"id":124,"u":7,"c":"電話相關","kr":"전화를 받다","zh":"接電話","rom":"jeon-hwa-reul bat-da","say":"전화를 받다"},{"id":125,"u":7,"c":"電話相關","kr":"전화를 바꾸다","zh":"轉接電話","rom":"jeon-hwa-reul ba-kku-da","say":"전화를 바꾸다"},{"id":126,"u":7,"c":"電話相關","kr":"통화를 하다","zh":"通話","rom":"tong-hwa-reul ha-da","say":"통화를 하다"},{"id":127,"u":7,"c":"電話相關","kr":"전화를 끊다","zh":"掛電話","rom":"jeon-hwa-reul kkeun-ta","say":"전화를 끊다"},{"id":128,"u":7,"c":"簡訊相關","kr":"문자를 보내다","zh":"傳簡訊","rom":"mun-ja-reul bo-nae-da","say":"문자를 보내다"},{"id":129,"u":7,"c":"簡訊相關","kr":"문자를 받다","zh":"收簡訊","rom":"mun-ja-reul bat-da","say":"문자를 받다"},{"id":130,"u":7,"c":"簡訊相關","kr":"문자를 지우다","zh":"刪除簡訊","rom":"mun-ja-reul ji-u-da","say":"문자를 지우다"},{"id":131,"u":7,"c":"活動 / 報名資訊","kr":"대상","zh":"對象","rom":"dae-sang","say":"대상"},{"id":132,"u":7,"c":"活動 / 報名資訊","kr":"장소","zh":"場所","rom":"jang-so","say":"장소"},{"id":133,"u":7,"c":"活動 / 報名資訊","kr":"기간","zh":"期間","rom":"gi-gan","say":"기간"},{"id":134,"u":7,"c":"活動 / 報名資訊","kr":"참가비","zh":"參加費用","rom":"cham-ga-bi","say":"참가비"},{"id":135,"u":7,"c":"活動 / 報名資訊","kr":"접수","zh":"接受、登記","rom":"jeop-su","say":"접수"},{"id":136,"u":7,"c":"活動 / 報名資訊","kr":"문의","zh":"詢問","rom":"mu-nui","say":"문의"},{"id":137,"u":8,"c":"道路設施","kr":"사거리","zh":"十字路口","rom":"sa-geo-ri","say":"사거리"},{"id":138,"u":8,"c":"道路設施","kr":"신호등","zh":"紅綠燈","rom":"sin-ho-deung","say":"신호등"},{"id":139,"u":8,"c":"道路設施","kr":"지하철역","zh":"地鐵站","rom":"ji-ha-cheol-lyeok","say":"지하철역"},{"id":140,"u":8,"c":"道路設施","kr":"버스 정류장","zh":"公車站","rom":"beo-seu jeong-nyu-jang","say":"버스 정류장"},{"id":141,"u":8,"c":"道路設施","kr":"택시 정류장","zh":"計程車招呼站","rom":"taek-si jeong-nyu-jang","say":"택시 정류장"},{"id":142,"u":8,"c":"道路設施","kr":"지하도","zh":"地下道","rom":"ji-ha-do","say":"지하도"},{"id":143,"u":8,"c":"道路設施","kr":"육교","zh":"天橋","rom":"yuk-gyo","say":"육교"},{"id":144,"u":8,"c":"道路設施","kr":"횡단보도","zh":"斑馬線","rom":"hoeng-dan-bo-do","say":"횡단보도"},{"id":145,"u":8,"c":"移動與轉向動作 (1)","kr":"쭉 가다","zh":"直走","rom":"jjuk ga-da","say":"쭉 가다"},{"id":146,"u":8,"c":"移動與轉向動作 (1)","kr":"왼쪽으로 돌아가다","zh":"向左轉","rom":"oen-jjo-geu-ro do-ra-ga-da","say":"왼쪽으로 돌아가다"},{"id":147,"u":8,"c":"移動與轉向動作 (1)","kr":"오른쪽으로 돌아가다","zh":"向右轉","rom":"o-reun-jjo-geu-ro do-ra-ga-da","say":"오른쪽으로 돌아가다"},{"id":148,"u":8,"c":"移動與轉向動作 (1)","kr":"나가다","zh":"出去","rom":"na-ga-da","say":"나가다"},{"id":149,"u":8,"c":"移動與轉向動作 (1)","kr":"건너다","zh":"穿越","rom":"geon-neo-da","say":"건너다","alt":"건너가다","altRom":"geon-neo-ga-da","altSay":"건너가다"},{"id":150,"u":8,"c":"移動與轉向動作 (2)","kr":"세우다","zh":"停","rom":"se-u-da","say":"세우다"},{"id":151,"u":8,"c":"移動與轉向動作 (2)","kr":"직진하다","zh":"直走","rom":"jik-jin-ha-da","say":"직진하다"},{"id":152,"u":8,"c":"移動與轉向動作 (2)","kr":"좌회전하다","zh":"左轉","rom":"jwa-hoe-jeon-ha-da","say":"좌회전하다"},{"id":153,"u":8,"c":"移動與轉向動作 (2)","kr":"우회전하다","zh":"右轉","rom":"u-hoe-jeon-ha-da","say":"우회전하다"},{"id":154,"u":9,"c":"文化活動與體驗","kr":"콘서트","zh":"演唱會","rom":"kon-seo-teu","say":"콘서트"},{"id":155,"u":9,"c":"文化活動與體驗","kr":"음악회","zh":"音樂會","rom":"eu-ma-koe","say":"음악회"},{"id":156,"u":9,"c":"文化活動與體驗","kr":"연극","zh":"話劇","rom":"yeon-geuk","say":"연극"},{"id":157,"u":9,"c":"文化活動與體驗","kr":"뮤지컬","zh":"音樂劇","rom":"myu-ji-keol","say":"뮤지컬"},{"id":158,"u":9,"c":"文化活動與體驗","kr":"전시회","zh":"展示會","rom":"jeon-si-hoe","say":"전시회"},{"id":159,"u":9,"c":"文化活動與體驗","kr":"축제","zh":"慶典","rom":"chuk-je","say":"축제"},{"id":160,"u":9,"c":"文化活動與體驗","kr":"불꽃놀이","zh":"煙火","rom":"bul-kkon-no-ri","say":"불꽃놀이"},{"id":161,"u":9,"c":"文化活動與體驗","kr":"사물놀이","zh":"韓國傳統打擊樂表演","rom":"sa-mul-lo-ri","say":"사물놀이"},{"id":162,"u":9,"c":"文化活動與體驗","kr":"배낭여행","zh":"背包旅行（自由行）","rom":"bae-nang-yeo-haeng","say":"배낭여행"},{"id":163,"u":9,"c":"文化活動與體驗","kr":"아르바이트","zh":"打工","rom":"a-reu-ba-i-teu","say":"아르바이트"},{"id":164,"u":9,"c":"文化活動與體驗","kr":"번지 점프","zh":"高空彈跳","rom":"beon-ji jeom-peu","say":"번지 점프"},{"id":165,"u":9,"c":"文化活動與體驗","kr":"스쿠버 다이빙","zh":"潛水","rom":"seu-ku-beo da-i-bing","say":"스쿠버 다이빙"},{"id":166,"u":9,"c":"場所","kr":"박물관","zh":"博物館","rom":"bang-mul-gwan","say":"박물관"},{"id":167,"u":9,"c":"場所","kr":"미술관","zh":"美術館","rom":"mi-sul-gwan","say":"미술관"},{"id":168,"u":9,"c":"場所","kr":"공연장","zh":"表演場地","rom":"gong-yeon-jang","say":"공연장"},{"id":169,"u":9,"c":"場所","kr":"놀이공원","zh":"遊樂園","rom":"no-ri-gong-won","say":"놀이공원"},{"id":170,"u":9,"c":"時間單位","kr":"시간","zh":"～小時（單位）","rom":"si-gan","say":"시간"},{"id":171,"u":9,"c":"時間單位","kr":"달","zh":"～個月（需搭配固有數詞）","rom":"dal","say":"달"},{"id":172,"u":9,"c":"時間單位","kr":"분","zh":"～分鐘","rom":"bun","say":"분"},{"id":173,"u":9,"c":"時間單位","kr":"일","zh":"～日、～天","rom":"il","say":"일"},{"id":174,"u":9,"c":"時間單位","kr":"주","zh":"～週","rom":"ju","say":"주","alt":"주일","altRom":"ju-il","altSay":"주일"},{"id":175,"u":9,"c":"時間單位","kr":"개월","zh":"～個月（需搭配漢字數詞）","rom":"gae-wol","say":"개월"},{"id":176,"u":9,"c":"時間單位","kr":"년","zh":"～年","rom":"nyeon","say":"년"}]}</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var WORDS = D.words, UNITS = D.units;
+  /* CNBLUE 歌曲標記。k: d=歌裡有這個字, r=有相近的字。n=歌裡的形態。新歌加在對應單字的陣列裡。 */
+  var SONGS = {
+    113:[{t:'외톨이야',k:'d',n:'전화'}],
+    122:[{t:'외톨이야',k:'d',n:'전화…걸다'}],
+    56:[{t:'외톨이야',k:'d',n:'슬퍼하다'}],
+    130:[{t:'외톨이야',k:'d',n:'지우다'}],
+    36:[{t:'외톨이야',k:'d',n:'맘 (마음)'},{t:'Love Revolution',k:'d',n:'마음'}],
+    37:[{t:'외톨이야',k:'d',n:'맘 (마음)'},{t:'Love Revolution',k:'d',n:'마음'}],
+    58:[{t:'외톨이야',k:'r',n:'외톨이'}],
+    120:[{t:'외톨이야',k:'r',n:'잦다'}],
+    52:[{t:'Y, Why',k:'d',n:'짧은'}],
+    123:[{t:'Y, Why',k:'d',n:'오던'}],
+    88:[{t:'Y, Why',k:'d',n:'듣지'},{t:'Love Revolution',k:'r',n:'들리다'}],
+    115:[{t:'Love Revolution',k:'d',n:'매일'}],
+    119:[{t:'Love Revolution',k:'d',n:'항상'}],
+    14:[{t:'Love Revolution',k:'d',n:'찾다'}],
+    145:[{t:'Love Revolution',k:'d',n:'가다'}]
+  };
+  var $ = function(id){return document.getElementById(id)};
+  var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15L19.5 12z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>';
+
+  var st = {unit:'all', shuffle:false, hide:false, zh:true, onlyNew:false, rate:0.8, voice:'', idx:0, deck:[], revealed:false, playing:false, tok:0};
+  var known = {};
+  try{ known = JSON.parse(localStorage.getItem('kr-known')||'{}') || {}; }catch(e){}
+  try{ var p = JSON.parse(localStorage.getItem('kr-prefs')||'{}'); if(p){ ['shuffle','hide','zh','onlyNew'].forEach(function(k){ if(p[k]!==undefined) st[k]=p[k]; }); if(p.unit!==undefined) st.unit=p.unit; } }catch(e){}
+  function savePrefs(){ try{ localStorage.setItem('kr-prefs', JSON.stringify({shuffle:st.shuffle,hide:st.hide,zh:st.zh,onlyNew:st.onlyNew,rate:st.rate,voice:st.voice,unit:st.unit})); }catch(e){} }
+  function saveKnown(){ try{ localStorage.setItem('kr-known', JSON.stringify(known)); }catch(e){} }
+
+  $('total').textContent = WORDS.length;
+
+  /* ---------- voices ---------- */
+  var synth = window.speechSynthesis, voices = [];
+  function vscore(v){
+    var n = v.name, s = 0;
+    if(/neural|natural|premium|enhanced|online/i.test(n)) s += 5;
+    if(/yuna|sora|sunhi|injoon|heami|google/i.test(n)) s += 4;
+    if(/한국|korean/i.test(n)) s += 1;
+    if(v.localService === false) s += 1;
+    return s;
+  }
+  function koVoices(){ return voices.filter(function(v){return /^ko/i.test(v.lang)}).sort(function(a,b){return vscore(b)-vscore(a)}); }
+  function loadVoices(){
+    if(!synth) return;
+    voices = synth.getVoices() || [];
+    var ko = koVoices();
+    $('novoice').hidden = !voices.length || ko.length>0;
+  }
+  if(synth){ loadVoices(); synth.onvoiceschanged = loadVoices; } else { $('novoice').hidden = false; }
+  function pick(lang){
+    var pre = lang.slice(0,2).toLowerCase();
+    if(pre==='ko'){ var ko = koVoices(); var y = ko.filter(function(v){return /yuna/i.test(v.name)})[0]; return y || ko[0] || null; }
+    var exact = voices.filter(function(v){return v.lang.replace('_','-').toLowerCase()===lang.toLowerCase()});
+    if(exact.length) return exact[0];
+    var same = voices.filter(function(v){return v.lang.toLowerCase().indexOf(pre)===0});
+    if(lang==='zh-TW'){ var tw = same.filter(function(v){return /TW|HK/i.test(v.lang)}); if(tw.length) return tw[0]; }
+    return same[0] || null;
+  }
+  function speak(text, lang, rate){
+    return new Promise(function(res){
+      if(!synth){ setTimeout(res, 800); return; }
+      var v = pick(lang);
+      if(!v && lang==='ko-KR'){ setTimeout(res, 800); return; }
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = lang; u.rate = rate;
+      if(v) u.voice = v;
+      var done = false;
+      function fin(){ if(!done){ done = true; clearTimeout(t); res(); } }
+      var t = setTimeout(fin, Math.max(3000, text.length*600/rate));
+      u.onend = fin; u.onerror = fin;
+      try{ synth.speak(u); }catch(e){ fin(); }
+    });
+  }
+  function stopSpeech(){ try{ synth && synth.cancel(); }catch(e){} }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  /* ---------- deck ---------- */
+  function buildDeck(keepId){
+    var d = WORDS.filter(function(w){
+      return (st.unit==='all' || w.u===st.unit) && (!st.onlyNew || known[w.id]);
+    });
+    if(st.shuffle){
+      for(var i=d.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=d[i]; d[i]=d[j]; d[j]=t; }
+    }
+    st.deck = d;
+    var at = keepId ? d.findIndex(function(w){return w.id===keepId}) : -1;
+    st.idx = at>=0 ? at : 0;
+  }
+  function cur(){ return st.deck[st.idx]; }
+
+  /* ---------- render ---------- */
+  function unitName(n){ var u = UNITS.filter(function(x){return x.n===n})[0]; return u ? u.t : ''; }
+  function hue(n){ return 330 + (n-1)*37; }
+  function renderChips(){
+    var box = $('chips'); box.innerHTML = '';
+    function mk(label, val, n){
+      var b = document.createElement('button'); b.className = 'chip' + (val==='all'?' all':'');
+      if(n) b.style.setProperty('--h', hue(n)%360);
+      b.textContent = label; b.setAttribute('aria-pressed', String(st.unit===val));
+      b.onclick = function(){ st.unit = val; savePrefs(); stopAuto(); buildDeck(); renderChips(); render(); renderList(); };
+      box.appendChild(b);
+    }
+    mk('全部', 'all');
+    UNITS.forEach(function(u){ mk('單元'+u.n+' '+u.t, u.n, u.n); });
+  }
+  function render(first){
+    var w = cur(), card = $('card');
+    if(!w){
+      $('tag').textContent=''; $('kr').textContent='沒有單字了'; $('zh').textContent='還沒有標星星的單字，把「只看星星」關掉就會回來';
+      $('zh').className='zh'; $('alt').hidden=true; $('songs').innerHTML=''; $('count').textContent=''; updateStar(); updateProgress(); return;
+    }
+    card.style.setProperty('--h', hue(w.u)%360);
+    $('tag').textContent = '單元'+w.u+' · '+w.c;
+    $('kr').textContent = w.kr;
+    var z = $('zh');
+    if(st.hide && !st.revealed){ z.textContent='點一下卡片看中文'; z.className='zh hidden'; }
+    else { z.textContent = w.zh; z.className='zh'; }
+    var a = $('alt');
+    if(w.alt){ a.hidden=false; a.innerHTML=''; a.appendChild(document.createTextNode('也可以說 ')); var b=document.createElement('b'); b.textContent=w.alt; a.appendChild(b); }
+    else a.hidden = true;
+    $('count').textContent = (st.idx+1)+' / '+st.deck.length;
+    var sb = $('songs'); sb.innerHTML = '';
+    (SONGS[w.id]||[]).forEach(function(s){ var d2=document.createElement('div'); d2.className='song'; d2.textContent='♪ CNBLUE 〈'+s.t+'〉'+(s.k==='d'?'有這個字':'有相近的字')+'：'+s.n; sb.appendChild(d2); });
+    updateStar(); updateProgress(); markCurrent();
+    if(!first && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){ card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop'); }
+  }
+  function updateStar(){ var w=cur(); $('star').setAttribute('aria-pressed', String(!!(w&&known[w.id]))); }
+  function updateProgress(){
+    var n = WORDS.filter(function(w){return known[w.id]}).length;
+    $('progress').textContent = '已標星星 '+n+' 個不熟的單字。點卡片右上角的星星來標記。';
+  }
+  function renderList(){
+    var box = $('items'); box.innerHTML='';
+    $('listCount').textContent = st.deck.length+' 個';
+    var frag = document.createDocumentFragment();
+    st.deck.forEach(function(w,i){
+      var b = document.createElement('button'); b.className='item'; b.dataset.i=i;
+      var k=document.createElement('span'); k.className='k'; k.textContent=w.kr; k.lang='ko';
+      var z=document.createElement('span'); z.className='z'; z.textContent=w.zh;
+      if(SONGS[w.id]){ var s2=document.createElement('span'); s2.className='s'; s2.textContent=' ♪'; k.appendChild(s2); }
+      b.appendChild(k); b.appendChild(z);
+      b.onclick=function(){ stopAuto(); go(i); sayKo(); window.scrollTo({top:0,behavior:'smooth'}); };
+      frag.appendChild(b);
+    });
+    box.appendChild(frag); markCurrent();
+  }
+  function markCurrent(){
+    var items = $('items').children;
+    for(var i=0;i<items.length;i++){ items[i].setAttribute('aria-current', String(i===st.idx)); }
+  }
+  function go(i){
+    if(!st.deck.length) return;
+    st.idx = (i + st.deck.length) % st.deck.length; st.revealed=false; render();
+  }
+
+  /* ---------- speaking ---------- */
+  function koText(w){ return w.say; }
+  function sayKo(){ var w=cur(); if(!w) return Promise.resolve(); stopSpeech(); return speak(koText(w),'ko-KR',st.rate); }
+  function setStatus(t){}
+
+  /* ---------- auto play ---------- */
+  function setPlayIcon(){}
+  var lock=null;
+  function wake(on){ try{ if(on && navigator.wakeLock){ navigator.wakeLock.request('screen').then(function(l){lock=l}).catch(function(){}); } else if(lock){ lock.release(); lock=null; } }catch(e){} }
+  function stopAuto(){ st.playing=false; st.tok++; stopSpeech(); setPlayIcon(); wake(false); setStatus('已暫停，按中間的按鈕繼續'); }
+  async function runAuto(tok){
+    while(st.playing && tok===st.tok){
+      var w = cur(); if(!w) break;
+      setStatus('韓文');
+      await speak(koText(w),'ko-KR',st.rate); if(tok!==st.tok) return;
+      await wait(700); if(tok!==st.tok) return;
+      if(st.zh){
+        st.revealed=true; render();
+        setStatus('中文');
+        await speak(w.zh.replace(/[～~（）()]/g,' '),'zh-TW',1); if(tok!==st.tok) return;
+        await wait(700); if(tok!==st.tok) return;
+        setStatus('再聽一次');
+        await speak(koText(w),'ko-KR',st.rate); if(tok!==st.tok) return;
+      }
+      await wait(1100); if(tok!==st.tok) return;
+      go(st.idx+1);
+    }
+  }
+  function startAuto(){
+    if(!st.deck.length) return;
+    st.playing=true; st.tok++; setPlayIcon(); wake(true); runAuto(st.tok);
+  }
+
+  /* ---------- events ---------- */
+  function step(d){ var was=st.playing; stopAuto(); go(st.idx+d); if(was) startAuto(); else sayKo(); }
+  $('next').onclick=function(){ step(1); };
+  $('prev').onclick=function(){ step(-1); };
+  $('say').onclick=function(e){ e.stopPropagation(); if(st.playing) stopAuto(); sayKo(); };
+  $('star').onclick=function(e){ e.stopPropagation(); var w=cur(); if(!w) return; if(known[w.id]) delete known[w.id]; else known[w.id]=1; saveKnown(); updateStar(); updateProgress(); };
+  $('alt').onclick=function(e){ e.stopPropagation(); var w=cur(); if(w&&w.alt){ stopSpeech(); speak(w.altSay,'ko-KR',st.rate); } };
+  $('card').onclick=function(){
+    var w=cur(); if(!w) return;
+    if(st.hide && !st.revealed){ st.revealed=true; render(); }
+    if(!st.playing) sayKo();
+  };
+  $('card').onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('card').click(); } };
+  document.addEventListener('keydown',function(e){
+    if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if(e.key==='ArrowRight') step(1); else if(e.key==='ArrowLeft') step(-1);
+  });
+
+  function togSync(){
+    $('tShuffle').setAttribute('aria-pressed',String(st.shuffle));
+    $('tHide').setAttribute('aria-pressed',String(st.hide));
+    $('tNew').setAttribute('aria-pressed',String(st.onlyNew));
+  }
+  $('tShuffle').onclick=function(){ var id=cur()&&cur().id; st.shuffle=!st.shuffle; savePrefs(); togSync(); stopAuto(); buildDeck(id); render(); renderList(); };
+  $('tHide').onclick=function(){ st.hide=!st.hide; st.revealed=false; savePrefs(); togSync(); render(); };
+  $('tNew').onclick=function(){ var id=cur()&&cur().id; st.onlyNew=!st.onlyNew; savePrefs(); togSync(); stopAuto(); buildDeck(id); render(); renderList(); };
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden && st.playing) wake(true); });
+
+  /* ---------- boot ---------- */
+  if(st.unit!=='all' && !UNITS.some(function(u){return u.n===st.unit})) st.unit='all';
+  togSync(); setPlayIcon(); buildDeck(); renderChips(); render(true); renderList();
+})();
+</script>
+</body>
+</html>
