@@ -47,7 +47,8 @@ h1{margin:0;font-family:var(--f-zh);font-weight:700;font-size:1.6rem;line-height
 .icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--mint-soft);color:var(--ink)}
 .icon-btn svg{width:22px;height:22px}
 .icon-btn[aria-pressed="true"]{background:var(--sun);color:#3B2A4A}
-.kr{font-family:var(--f-ko);font-weight:700;font-size:clamp(2.1rem,10.5vw,3.4rem);line-height:1.2;margin-top:34px;word-break:keep-all}
+.kr{font-family:var(--f-ko);font-weight:700;font-size:clamp(2.1rem,10.5vw,3.4rem);line-height:1.2;margin-top:34px;white-space:nowrap;max-width:100%}
+.kr.hidden{color:var(--ink2);font-size:1rem;font-weight:500;border:2px dashed var(--line);border-radius:16px;padding:10px 16px}
 .zh{font-weight:700;font-size:clamp(1.6rem,7.5vw,2.25rem);line-height:1.3;margin-top:6px}
 .zh.hidden{color:var(--ink2);font-size:1rem;font-weight:500;border:2px dashed var(--line);border-radius:16px;padding:10px 16px}
 .alt{margin-top:4px;font-size:.9rem;color:var(--ink2);background:var(--pink-soft);border-radius:14px;padding:6px 12px}
@@ -114,6 +115,7 @@ details.list summary{padding:14px 16px;font-weight:700;cursor:pointer;display:fl
     <div class="row">
       <button class="tog" id="tShuffle" aria-pressed="false">隨機順序</button>
       <button class="tog" id="tHide" aria-pressed="false">遮住中文</button>
+      <button class="tog" id="tHideKo" aria-pressed="false">遮住韓文</button>
       <button class="tog" id="tNew" aria-pressed="false">只看星星（不熟的）</button>
     </div>
     <p class="note" id="progress"></p>
@@ -150,14 +152,14 @@ details.list summary{padding:14px 16px;font-weight:700;cursor:pointer;display:fl
     145:[{t:'Love Revolution',k:'d',n:'가다'}]
   };
   var $ = function(id){ return document.getElementById(id); };
-  var st = {unit:'all', shuffle:false, hide:false, onlyNew:false, idx:0, deck:[], revealed:false};
+  var st = {unit:'all', shuffle:false, hide:false, hideKo:false, onlyNew:false, idx:0, deck:[], revealed:false};
   var known = {};
   try{ known = JSON.parse(localStorage.getItem('kr-known')||'{}') || {}; }catch(e){}
   try{
     var p = JSON.parse(localStorage.getItem('kr-prefs')||'{}');
-    if(p){ ['shuffle','hide','onlyNew'].forEach(function(k){ if(p[k]!==undefined) st[k]=p[k]; }); if(p.unit!==undefined) st.unit=p.unit; }
+    if(p){ ['shuffle','hide','hideKo','onlyNew'].forEach(function(k){ if(p[k]!==undefined) st[k]=p[k]; }); if(p.unit!==undefined) st.unit=p.unit; }
   }catch(e){}
-  function savePrefs(){ try{ localStorage.setItem('kr-prefs', JSON.stringify({shuffle:st.shuffle,hide:st.hide,onlyNew:st.onlyNew,unit:st.unit})); }catch(e){} }
+  function savePrefs(){ try{ localStorage.setItem('kr-prefs', JSON.stringify({shuffle:st.shuffle,hide:st.hide,hideKo:st.hideKo,onlyNew:st.onlyNew,unit:st.unit})); }catch(e){} }
   function saveKnown(){ try{ localStorage.setItem('kr-known', JSON.stringify(known)); }catch(e){} }
   $('total').textContent = WORDS.length;
 
@@ -200,6 +202,12 @@ details.list summary{padding:14px 16px;font-weight:700;cursor:pointer;display:fl
   }
   function cur(){ return st.deck[st.idx]; }
   function hue(n){ return 330 + (n-1)*37; }
+  function fitKr(){
+    var el = $('kr'); el.style.fontSize = '';
+    var fs = parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth > el.clientWidth + 1 && fs > 13){ fs -= 1; el.style.fontSize = fs + 'px'; }
+  }
+  window.addEventListener('resize', fitKr);
 
   /* ---------- 畫面 ---------- */
   function renderChips(){
@@ -217,23 +225,27 @@ details.list summary{padding:14px 16px;font-weight:700;cursor:pointer;display:fl
   function render(first){
     var w = cur(), card = $('card');
     if(!w){
-      $('tag').textContent=''; $('kr').textContent='沒有單字了';
+      $('tag').textContent=''; $('kr').textContent='沒有單字了'; $('kr').className='kr'; fitKr();
       $('zh').textContent='還沒有標星星的單字，把「只看星星」關掉就會回來'; $('zh').className='zh';
       $('alt').hidden=true; $('songs').innerHTML=''; $('count').textContent='';
       updateStar(); updateProgress(); return;
     }
     card.style.setProperty('--h', hue(w.u)%360);
     $('tag').textContent = '單元'+w.u+' · '+w.c;
-    $('kr').textContent = w.kr;
+    var koHidden = st.hideKo && !st.revealed;
+    var kr = $('kr');
+    kr.textContent = koHidden ? '點一下卡片看韓文' : w.kr;
+    kr.className = koHidden ? 'kr hidden' : 'kr';
+    fitKr();
     var z = $('zh');
     if(st.hide && !st.revealed){ z.textContent='點一下卡片看中文'; z.className='zh hidden'; }
     else { z.textContent = w.zh; z.className='zh'; }
     var a = $('alt');
-    if(w.alt){ a.hidden=false; a.innerHTML=''; a.appendChild(document.createTextNode('也可以說 ')); var b=document.createElement('b'); b.textContent=w.alt; a.appendChild(b); }
+    if(w.alt && !koHidden){ a.hidden=false; a.innerHTML=''; a.appendChild(document.createTextNode('也可以說 ')); var b=document.createElement('b'); b.textContent=w.alt; a.appendChild(b); }
     else a.hidden = true;
     $('count').textContent = (st.idx+1)+' / '+st.deck.length;
     var sb = $('songs'); sb.innerHTML = '';
-    (SONGS[w.id]||[]).forEach(function(s){
+    (koHidden ? [] : (SONGS[w.id]||[])).forEach(function(s){
       var d2=document.createElement('div'); d2.className='song';
       d2.textContent='♪ CNBLUE 〈'+s.t+'〉'+(s.k==='d'?'有這個字':'有相近的字')+'：'+s.n;
       sb.appendChild(d2);
@@ -256,7 +268,7 @@ details.list summary{padding:14px 16px;font-weight:700;cursor:pointer;display:fl
       var z=document.createElement('span'); z.className='z'; z.textContent=w.zh;
       if(SONGS[w.id]){ var s2=document.createElement('span'); s2.className='s'; s2.textContent=' ♪'; k.appendChild(s2); }
       b.appendChild(k); b.appendChild(z);
-      b.onclick=function(){ go(i); speak(say(w)); window.scrollTo({top:0,behavior:'smooth'}); };
+      b.onclick=function(){ go(i); if(!st.hideKo) speak(say(w)); window.scrollTo({top:0,behavior:'smooth'}); };
       frag.appendChild(b);
     });
     box.appendChild(frag); markCurrent();
@@ -269,7 +281,7 @@ details.list summary{padding:14px 16px;font-weight:700;cursor:pointer;display:fl
     if(!st.deck.length) return;
     st.idx = (i + st.deck.length) % st.deck.length; st.revealed=false; render();
   }
-  function step(d){ go(st.idx+d); var w=cur(); if(w) speak(say(w)); }
+  function step(d){ go(st.idx+d); var w=cur(); if(w && !st.hideKo) speak(say(w)); }
 
   /* ---------- 操作 ---------- */
   $('next').onclick=function(){ step(1); };
@@ -283,7 +295,7 @@ details.list summary{padding:14px 16px;font-weight:700;cursor:pointer;display:fl
   $('alt').onclick=function(e){ e.stopPropagation(); var w=cur(); if(w&&w.alt) speak(w.alt); };
   $('card').onclick=function(){
     var w=cur(); if(!w) return;
-    if(st.hide && !st.revealed){ st.revealed=true; render(); }
+    if((st.hide || st.hideKo) && !st.revealed){ st.revealed=true; render(); }
     speak(say(w));
   };
   $('card').onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('card').click(); } };
@@ -293,10 +305,12 @@ details.list summary{padding:14px 16px;font-weight:700;cursor:pointer;display:fl
   function togSync(){
     $('tShuffle').setAttribute('aria-pressed',String(st.shuffle));
     $('tHide').setAttribute('aria-pressed',String(st.hide));
+    $('tHideKo').setAttribute('aria-pressed',String(st.hideKo));
     $('tNew').setAttribute('aria-pressed',String(st.onlyNew));
   }
   $('tShuffle').onclick=function(){ var id=cur()&&cur().id; st.shuffle=!st.shuffle; savePrefs(); togSync(); buildDeck(id); render(); renderList(); };
   $('tHide').onclick=function(){ st.hide=!st.hide; st.revealed=false; savePrefs(); togSync(); render(); };
+  $('tHideKo').onclick=function(){ st.hideKo=!st.hideKo; st.revealed=false; savePrefs(); togSync(); render(); };
   $('tNew').onclick=function(){ var id=cur()&&cur().id; st.onlyNew=!st.onlyNew; savePrefs(); togSync(); buildDeck(id); render(); renderList(); };
 
   if(st.unit!=='all' && !UNITS.some(function(u){ return u.n===st.unit; })) st.unit='all';
